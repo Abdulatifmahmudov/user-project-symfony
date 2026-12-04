@@ -8,6 +8,7 @@ use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use App\Controller\UserCreateAction;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -25,7 +26,15 @@ use Symfony\Component\Validator\Constraints as Assert;
         new Get(
 
         ),
-        new Post(),
+        new Post(
+            controller: UserCreateAction::class,
+            read:  false,
+            write:  false,
+        ),
+        new Post(
+          uriTemplate:  '/user/auth',
+          name: 'auth'
+        ),
         new Put(
 
         ),
@@ -58,6 +67,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['user:read', 'user:write'])]
     #[Assert\Range(min: 18, max: 70)]
     private ?int $age = null;
+
+    #[ORM\Column(length: 180, unique: true, nullable: false)]
+    #[Assert\NotBlank(message: 'Email is required.')]
+    #[Assert\Email(message: 'Please enter a valid email.')]
+    #[Groups(['user:read', 'user:write'])]
+    private ?string $email = null;
+
+    #[ORM\Column(length: 255, nullable: false)]
+    #[Assert\NotBlank(message: 'Password is required.')]
+    #[Groups(['user:write'])]
+    private ?string $password = null;
 
     public function getId(): ?int
     {
@@ -100,18 +120,40 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(string $email): static
+    {
+        $this->email = $email;
+
+        return $this;
+    }
+
+
     public function getPassword(): ?string
     {
         // TODO: Implement getPassword() method.
+        return $this->password;
+    }
+    public function setPassword(string $password): static
+    {
+        $this->password = $password;
+
+        return $this;
     }
 
     public function getRoles(): array
     {
         // TODO: Implement getRoles() method.
+        return ['ROLE_USER'];
     }
 
     public function getUserIdentifier(): string
     {
         // TODO: Implement getUserIdentifier() method.
+        return $this->email;
     }
 }

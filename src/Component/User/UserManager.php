@@ -1,9 +1,11 @@
 <?php
 
 declare(strict_types=1);
+namespace App\Component\User;
 
 use Doctrine\ORM\EntityManagerInterface;
-use App\Component\User;
+use App\Entity\User;
+
 
 class UserManager
 {
@@ -11,7 +13,7 @@ class UserManager
         private EntityManagerInterface $entityManager
     ) {
     }
-    public function save(\App\Entity\User $user): void
+    public function save(User $user): void
     {
         $this->entityManager->persist($user);
         $this->entityManager->flush();
