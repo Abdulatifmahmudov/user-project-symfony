@@ -5,9 +5,15 @@ namespace App\Entity;
 use ApiPlatform\Metadata\ApiResource;
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
+
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ApiResource]
+#[ApiResource(
+    normalizationContext: ['groups' => ['user:read']],
+    denormalizationContext: ['groups' => ['user:write']],
+)]
 class User
 {
     #[ORM\Id]
@@ -16,12 +22,20 @@ class User
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Firstname bo\'sh bo\'lmasligi kerak.')]
+    #[Groups(['user:read', 'user:write'])]
+
     private ?string $fullname = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Surname bo\'sh bo\'lmasligi kerak.')]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $surname = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'Age bo\'sh bo\'lmasligi kerak.')]
+    #[Groups(['user:read', 'user:write'])]
+    #[Assert\Range(min: 18, max: 70)]
     private ?int $age = null;
 
     public function getId(): ?int
